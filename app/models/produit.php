@@ -28,3 +28,13 @@ function ajouter_produit(string $nom, float $prix, ?string $description, int $no
     $st->execute([$nom, $prix, $description, $note, $photo, $categorieId]);
     return (int) Flight::db()->lastInsertId();
 }
+
+function modifier_produit(int $id, string $nom, float $prix, ?string $description, int $note, ?string $photo, int $categorieId): void {
+    // COALESCE : si $photo est NULL, on garde la photo actuelle
+    $st = Flight::db()->prepare(
+        'UPDATE produit
+         SET nom = ?, prix = ?, description = ?, note = ?, photo = COALESCE(?, photo), categorie_id = ?
+         WHERE id = ?'
+    );
+    $st->execute([$nom, $prix, $description, $note, $photo, $categorieId, $id]);
+}
