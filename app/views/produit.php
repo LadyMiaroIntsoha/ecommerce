@@ -2,8 +2,8 @@
   <div class="container">
     <div class="row">
       <div class="col-lg-6">
-        <img src="/assets/images/<?= htmlspecialchars($produit['photo']) ?>"
-             alt="<?= htmlspecialchars($produit['nom']) ?>" class="img-fluid">
+        <img src="<?= htmlspecialchars(photo_url($produit['photo'])) ?>"
+     alt="<?= htmlspecialchars($produit['nom']) ?>" class="img-fluid">
       </div>
       <div class="col-lg-6">
         <div class="right-content">

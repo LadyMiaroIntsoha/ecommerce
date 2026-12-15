@@ -4,12 +4,12 @@
       <div class="col-lg-12">
         <div class="section-heading">
           <h2><?= htmlspecialchars($categorie['nom']) ?></h2>
-          <span><?= count($produits) ?> produit(s)</span>
+          <span><?= count($produit['photo']) ?> produit(s)</span>
         </div>
       </div>
     </div>
     <div class="row">
-      <?php foreach ($produits as $p): ?>
+      <?php foreach ($produit['photo'] as $p): ?>
       <div class="col-lg-4">
         <div class="item">
           <div class="thumb">
@@ -19,8 +19,7 @@
               </ul>
             </div>
             <a href="/produit/<?= (int) $p['id'] ?>">
-              <img src="/assets/images/<?= htmlspecialchars($p['photo']) ?>" alt="<?= htmlspecialchars($p['nom']) ?>">
-            </a>
+              <img src="<?= htmlspecialchars(photo_url($p['photo'])) ?>" alt="<?= htmlspecialchars($p['nom']) ?>">
           </div>
           <div class="down-content">
             <h4><?= htmlspecialchars($p['nom']) ?></h4>
