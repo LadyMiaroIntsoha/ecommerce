@@ -4,3 +4,12 @@ function produits_par_categorie(int $idCategorie): array {
     $st->execute([$idCategorie]);
     return $st->fetchAll();
 }
+function produit_par_id(int $id): ?array {
+    $st = Flight::db()->prepare(
+        'SELECT p.*, c.nom AS categorie_nom
+         FROM produit p JOIN categorie c ON c.id = p.categorie_id
+         WHERE p.id = ?'
+    );
+    $st->execute([$id]);
+    return $st->fetch() ?: null;
+}
