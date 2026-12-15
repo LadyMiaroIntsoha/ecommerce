@@ -1,6 +1,6 @@
 <section class="section">
   <div class="container">
-    <div class="section-heading"><h2>Ajouter un produit</h2></div>
+    <div class="section-heading"><h2><?= htmlspecialchars($titreForm ?? 'Ajouter un produit') ?></h2></div>
 
     <?php if ($erreurs): ?>
       <div class="alert alert-danger" style="margin-top:20px">
@@ -10,7 +10,7 @@
       </div>
     <?php endif; ?>
 
-    <form method="post" action="/admin/produits/ajout" enctype="multipart/form-data" style="margin-top:30px">
+    <form method="post" action="<?= htmlspecialchars($action ?? '/admin/produits/ajout') ?>" enctype="multipart/form-data" style="margin-top:30px">
       <div class="form-group">
         <label>Nom</label>
         <input type="text" name="nom" class="form-control" value="<?= htmlspecialchars($ancien['nom'] ?? '') ?>" required>
@@ -39,9 +39,13 @@
       </div>
       <div class="form-group">
         <label>Photo</label>
+        <?php if (!empty($photoActuelle)): ?>
+            <div><img src="<?= htmlspecialchars(photo_url($photoActuelle)) ?>" alt="" style="height:80px;margin-bottom:10px"></div>
+            <small>Laissez vide pour garder la photo actuelle.</small>
+        <?php endif; ?>
         <input type="file" name="photo" accept="image/*" class="form-control">
-      </div>
-      <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+        <button type="submit" class="btn btn-primary"><?= htmlspecialchars($bouton ?? 'Enregistrer') ?></button>
       <a href="/admin/produits" class="btn btn-default">Annuler</a>
     </form>
   </div>
