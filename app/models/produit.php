@@ -13,3 +13,18 @@ function produit_par_id(int $id): ?array {
     $st->execute([$id]);
     return $st->fetch() ?: null;
 }
+function tous_les_produits(): array {
+    return Flight::db()->query(
+        'SELECT p.*, c.nom AS categorie_nom
+         FROM produit p JOIN categorie c ON c.id = p.categorie_id
+         ORDER BY p.id DESC'
+    )->fetchAll();
+}
+
+function ajouter_produit(string $nom, float $prix, ?string $description, int $note, ?string $photo, int $categorieId): int {
+    $st = Flight::db()->prepare(
+        'INSERT INTO produit (nom, prix, description, note, photo, categorie_id) VALUES (?, ?, ?, ?, ?, ?)'
+    );
+    $st->execute([$nom, $prix, $description, $note, $photo, $categorieId]);
+    return (int) Flight::db()->lastInsertId();
+}
