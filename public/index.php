@@ -23,6 +23,39 @@ function photo_url(?string $photo): string {
     return is_file(__DIR__ . '/uploads/' . $photo) ? '/uploads/' . $photo : '/assets/images/' . $photo;
 }
 
+// Lit et valide le formulaire produit. Retourne [données, erreurs, nom du fichier photo généré ou null]
+function lire_formulaire_produit(): array {
+    $d = [
+        'nom'          => trim($_POST['nom'] ?? ''),
+        'prix'         => $_POST['prix'] ?? '',
+        'description'  => trim($_POST['description'] ?? ''),
+        'note'         => (int) ($_POST['note'] ?? 0),
+        'categorie_id' => (int) ($_POST['categorie_id'] ?? 0),
+    ];
+
+    $erreurs = [];
+    if ($d['nom'] === '') $erreurs[] = 'Le nom est obligatoire.';
+    if (!is_numeric($d['prix']) || (float) $d['prix'] < 0) $erreurs[] = 'Le prix doit être un nombre positif.';
+    if ($d['note'] < 1 || $d['note'] > 5) $erreurs[] = 'La note doit être entre 1 et 5.';
+    if (!categorie_par_id($d['categorie_id'])) $erreurs[] = 'Catégorie invalide.';
+
+    $photo = null;
+    if (!empty($_FILES['photo']['name'])) {
+        $f = $_FILES['photo'];
+        $ext = strtolower(pathinfo($f['name'], PATHINFO_EXTENSION));
+        if ($f['error'] !== UPLOAD_ERR_OK) {
+            $erreurs[] = "Échec de l'envoi de la photo.";
+        } elseif (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) {
+            $erreurs[] = 'Format de photo non accepté (jpg, png, webp, gif).';
+        } elseif ($f['size'] > 2 * 1024 * 1024) {
+            $erreurs[] = 'La photo dépasse 2 Mo.';
+        } else {
+            $photo = bin2hex(random_bytes(8)) . '.' . $ext;
+        }
+    }
+    return [$d, $erreurs, $photo];
+}
+
 Flight::route('/', function () {
     page('home', [], 'Accueil');
 });
@@ -48,33 +81,7 @@ Flight::route('GET /admin/produits/ajout', function () {
 });
 
 Flight::route('POST /admin/produits/ajout', function () {
-    $nom   = trim($_POST['nom'] ?? '');
-    $prix  = $_POST['prix'] ?? '';
-    $desc  = trim($_POST['description'] ?? '');
-    $note  = (int) ($_POST['note'] ?? 0);
-    $catId = (int) ($_POST['categorie_id'] ?? 0);
-
-    $erreurs = [];
-    if ($nom === '') $erreurs[] = 'Le nom est obligatoire.';
-    if (!is_numeric($prix) || (float) $prix < 0) $erreurs[] = 'Le prix doit être un nombre positif.';
-    if ($note < 1 || $note > 5) $erreurs[] = 'La note doit être entre 1 et 5.';
-    if (!categorie_par_id($catId)) $erreurs[] = 'Catégorie invalide.';
-
-    // Upload de la photo (facultative)
-    $photo = null;
-    if (!empty($_FILES['photo']['name'])) {
-        $f = $_FILES['photo'];
-        $ext = strtolower(pathinfo($f['name'], PATHINFO_EXTENSION));
-        if ($f['error'] !== UPLOAD_ERR_OK) {
-            $erreurs[] = "Échec de l'envoi de la photo.";
-        } elseif (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) {
-            $erreurs[] = 'Format de photo non accepté (jpg, png, webp, gif).';
-        } elseif ($f['size'] > 2 * 1024 * 1024) {
-            $erreurs[] = 'La photo dépasse 2 Mo.';
-        } else {
-            $photo = bin2hex(random_bytes(8)) . '.' . $ext;
-        }
-    }
+    [$d, $erreurs, $photo] = lire_formulaire_produit();
 
     if ($erreurs) {
         page('admin/formulaire', ['categories' => liste_categories(), 'erreurs' => $erreurs, 'ancien' => $_POST], 'Ajouter un produit');
@@ -82,7 +89,7 @@ Flight::route('POST /admin/produits/ajout', function () {
     }
 
     if ($photo) move_uploaded_file($_FILES['photo']['tmp_name'], __DIR__ . '/uploads/' . $photo);
-    ajouter_produit($nom, (float) $prix, $desc, $note, $photo, $catId);
+    ajouter_produit($d['nom'], (float) $d['prix'], $d['description'], $d['note'], $photo, $d['categorie_id']);
     Flight::redirect('/admin/produits');
 });
 
