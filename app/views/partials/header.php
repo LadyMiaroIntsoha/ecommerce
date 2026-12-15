@@ -11,10 +11,10 @@
                         <!-- ***** Logo End ***** -->
                         <!-- ***** Menu Start ***** -->
                         <ul class="nav">
-                            <li class="scroll-to-section"><a href="#top" class="active">Home</a></li>
-                            <li class="scroll-to-section"><a href="#men">Men's</a></li>
-                            <li class="scroll-to-section"><a href="#women">Women's</a></li>
-                            <li class="scroll-to-section"><a href="#kids">Kid's</a></li>
+                            <li><a href="/" class="active">Home</a></li>
+                                <?php foreach ($categories as $c): ?>
+                                    <li><a href="/categorie/<?= (int) $c['id'] ?>"><?= htmlspecialchars($c['nom']) ?></a></li>
+                                <?php endforeach; ?>
                             <li class="submenu">
                                 <a href="javascript:;">Pages</a>
                                 <ul>
