@@ -93,4 +93,47 @@ Flight::route('POST /admin/produits/ajout', function () {
     Flight::redirect('/admin/produits');
 });
 
+Flight::route('GET /admin/produits/@id:[0-9]+/modifier', function ($id) {
+    $p = produit_par_id((int) $id);
+    if (!$p) { Flight::notFound(); return; }
+    page('admin/formulaire', [
+        'categories'    => liste_categories(),
+        'erreurs'       => [],
+        'ancien'        => $p,   // les clés (nom, prix, ...) correspondent aux champs du formulaire
+        'action'        => "/admin/produits/$id/modifier",
+        'titreForm'     => 'Modifier un produit',
+        'bouton'        => 'Mettre à jour',
+        'photoActuelle' => $p['photo'],
+    ], 'Modifier ' . $p['nom']);
+});
+
+Flight::route('POST /admin/produits/@id:[0-9]+/modifier', function ($id) {
+    $existant = produit_par_id((int) $id);
+    if (!$existant) { Flight::notFound(); return; }
+
+    [$d, $erreurs, $photo] = lire_formulaire_produit();
+
+    if ($erreurs) {
+        page('admin/formulaire', [
+            'categories'    => liste_categories(),
+            'erreurs'       => $erreurs,
+            'ancien'        => $_POST,
+            'action'        => "/admin/produits/$id/modifier",
+            'titreForm'     => 'Modifier un produit',
+            'bouton'        => 'Mettre à jour',
+            'photoActuelle' => $existant['photo'],
+        ], 'Modifier ' . $existant['nom']);
+        return;
+    }
+
+    if ($photo) {
+        move_uploaded_file($_FILES['photo']['tmp_name'], __DIR__ . '/uploads/' . $photo);
+        // supprime l'ancienne photo seulement si elle avait été envoyée via le backoffice
+        $ancienne = __DIR__ . '/uploads/' . basename((string) $existant['photo']);
+        if ($existant['photo'] && is_file($ancienne)) unlink($ancienne);
+    }
+    modifier_produit((int) $id, $d['nom'], (float) $d['prix'], $d['description'], $d['note'], $photo, $d['categorie_id']);
+    Flight::redirect('/admin/produits');
+});
+
 Flight::start();
