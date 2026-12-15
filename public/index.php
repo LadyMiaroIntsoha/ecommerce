@@ -27,4 +27,10 @@ Flight::route('/categorie/@id:[0-9]+', function ($id) {
     page('produits', ['categorie' => $cat, 'produits' => produits_par_categorie((int) $id)], $cat['nom']);
 });
 
+Flight::route('/produit/@id:[0-9]+', function ($id) {
+    $p = produit_par_id((int) $id);
+    if (!$p) { Flight::notFound(); return; }
+    page('produit', ['produit' => $p], $p['nom']);
+});
+
 Flight::start();
